@@ -1,0 +1,22 @@
+﻿services:
+  mongo:
+    image: mongo:7
+    container_name: fsd_exp11_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: .
+    container_name: fsd_exp11_api
+    environment:
+      PORT: 5003
+      MONGODB_URI: mongodb://mongo:27017/fsd_exp11_db
+    ports:
+      - "5003:5003"
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_data:
