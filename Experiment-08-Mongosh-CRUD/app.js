@@ -1,0 +1,13 @@
+﻿require("dotenv").config();
+const express = require("express");
+const mongoose = require("mongoose");
+const Student = require("./models/Student");
+const app = express();
+const PORT = process.env.PORT || 5001;
+const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/fsd_exp08_db";
+app.use(express.json());
+app.post("/students", async (req, res) => { try { res.status(201).json(await Student.create(req.body)); } catch (e) { res.status(400).json({ error: e.message }); } });
+app.get("/students", async (req, res) => { res.json(await Student.find().sort({ createdAt: -1 })); });
+app.patch("/students/:rollNo", async (req, res) => { const u = await Student.findOneAndUpdate({ rollNo: req.params.rollNo }, { $set: req.body }, { new: true, runValidators: true }); if (!u) return res.status(404).json({ error: "Not found" }); res.json(u); });
+app.delete("/students/:rollNo", async (req, res) => { const d = await Student.findOneAndDelete({ rollNo: req.params.rollNo }); if (!d) return res.status(404).json({ error: "Not found" }); res.json({ deleted: true, rollNo: d.rollNo }); });
+mongoose.connect(MONGODB_URI).then(() => app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`))).catch((e) => { console.error(e.message); process.exit(1); });
